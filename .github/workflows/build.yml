@@ -1,0 +1,62 @@
+# Builds the DNG writer on Linux and Windows and runs the tests, on every push and pull request.
+# The C test program writes two DNGs; dng-validate (with ExifTool's -validate on Linux) checks them.
+name: build and test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false        # one failing Python version does not cancel the others
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install ExifTool (second opinion in the tests and dng-validate)
+        run: sudo apt-get update -q && sudo apt-get install -y -q libimage-exiftool-perl
+      - name: Install the package (compiles dng_lite_wr.so)
+        run: python -m pip install ".[test]"
+      - name: Test the installed package
+        working-directory: tests
+        run: |
+          python -c "import dng_lite_wr as dl; print('loaded', dl.full_lib_path)"
+          python -m pytest -v
+      - name: Makefile build and C test, warnings are errors
+        run: |
+          make -B -C csrc linux linux_test LINUX_CC="gcc -Werror"
+          mkdir -p out && cd out && ../csrc/dng_lite_wr_test c_test
+          dng-validate c_test_*.dng
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: make mingw-w64-x86_64-gcc
+      - name: Build dng_lite_wr.dll and the C test (MinGW-w64), warnings are errors
+        shell: msys2 {0}
+        run: make -B -C csrc win test CC="gcc -Werror"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install the package (uses the DLL just built)
+        run: python -m pip install ".[test]"
+      - name: Test the installed package
+        working-directory: tests
+        run: |
+          python -c "import dng_lite_wr as dl; print('loaded', dl.full_lib_path)"
+          python -m pytest -v
+      - name: C test, then validate its DNGs
+        shell: bash
+        run: |
+          mkdir -p out && cd out && ../csrc/dng_lite_wr_test.exe c_test
+          dng-validate c_test_*.dng

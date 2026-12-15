@@ -1,0 +1,23 @@
+# Build outputs (dng_lite_wr.dll is kept: Windows installs use it as is)
+*.o
+*.exe
+*.so
+*.dylib
+csrc/dng_lite_wr_test
+build/
+dist/
+wheelhouse/
+*.egg-info/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# DNGs written by the tests and examples, and camera files
+*.DNG
+*.dng
+*.X3F
+*.x3f
+*.RW2
+*.rw2
