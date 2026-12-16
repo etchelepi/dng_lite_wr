@@ -60,3 +60,18 @@ jobs:
         run: |
           mkdir -p out && cd out && ../csrc/dng_lite_wr_test.exe c_test
           dng-validate c_test_*.dng
+
+  macos:
+    runs-on: macos-latest       # Apple Silicon
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install the package (compiles the library with clang)
+        run: python -m pip install ".[test]"
+      - name: Test the installed package
+        working-directory: tests
+        run: |
+          python -c "import dng_lite_wr; print('installed', dng_lite_wr.__file__)"
+          python -m pytest -v

@@ -39,7 +39,8 @@ pip install git+https://github.com/etchelepi/dng_lite_wr
 - **Windows (64-bit):** the package includes a prebuilt `dng_lite_wr.dll`, so no compiler is needed.
 - **Linux:** pip compiles the library during the install, so a C compiler is needed
   (for example `sudo apt install gcc`).
-- **macOS:** not tested.
+- **macOS:** pip compiles the library during the install, so Apple's command line tools are
+  needed (`xcode-select --install`). It is built and tested on Apple Silicon by GitHub Actions.
 
 Optional extras:
 
@@ -50,7 +51,7 @@ Optional extras:
 
 For example: `pip install "dng_lite_wr[raw] @ git+https://github.com/etchelepi/dng_lite_wr"`.
 
-Wheels for Windows and Linux are attached to each
+Wheels for Windows, Linux and macOS (Apple Silicon and Intel) are attached to each
 [GitHub release](https://github.com/etchelepi/dng_lite_wr/releases); install one with
 `pip install <wheel URL>`, which needs no compiler.
 
