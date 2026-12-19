@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dng_lite_wr"
-version = "0.1.0"
+version = "0.1.1"
 description = "A small, dependency-free DNG writer in plain C, with a Python (numpy) interface"
 readme = "README.md"
 license = "BSD-3-Clause"
